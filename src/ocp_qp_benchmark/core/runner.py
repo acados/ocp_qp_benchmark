@@ -51,7 +51,7 @@ def solve_problem(
     if repeat_times < 1:
         raise ValueError(f"repeat_times must be >= 1, got {repeat_times}")
     runtime_external = float("inf")
-    runtime_internal = float("inf")
+    runtime_internal = None  # stays None if the solver reports no internal time
     runtime_fair = float("inf")
     status = None
     iter = None
@@ -102,12 +102,17 @@ def solve_problem(
             # simplex LP setup or the DAQP LDP formation) and expansion, so
             # it has the same scope for every acados solver.
             rep_fair = rep_internal
-            rep_iter += qp_solver.get_stats("simplex_iter")
+            # the simplex statistics exist only for the feasibility stage of FULL_CONDENSING_HPIPM
+            if solver_name == "FULL_CONDENSING_HPIPM" and solver_opts.get("with_simplex_feas_detect"):
+                rep_iter += qp_solver.get_stats("simplex_iter")
         else:
             rep_fair = rep_external
 
         runtime_external = min(runtime_external, rep_external)
-        runtime_internal = min(runtime_internal, rep_internal)
+        # e.g. CasADi solvers report no time_tot when print_time is false
+        if rep_internal is not None:
+            runtime_internal = (rep_internal if runtime_internal is None
+                                else min(runtime_internal, rep_internal))
         runtime_fair = min(runtime_fair, rep_fair)
 
         if repetition == 0:
