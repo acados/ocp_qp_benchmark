@@ -93,6 +93,13 @@ Result files written before this definition summed `time_qp_xcond`,
 `time_qp_solver_call` and `simplex_time` instead and are not comparable on
 `runtime_fair`.
 
+Iteration columns:
+
+| Column | Meaning |
+| --- | --- |
+| `iterations` | Total iterations; for `FULL_CONDENSING_HPIPM` with `with_simplex_feas_detect` the sum of simplex and HPIPM iterations (only simplex iterations if infeasibility is certified, since HPIPM is then not called) |
+| `simplex_iterations` | Iterations of the simplex feasibility stage of `FULL_CONDENSING_HPIPM` (`with_simplex_feas_detect`); `0` for all other solvers |
+
 Create a Markdown table counting each status returned by each solver:
 
 ```bash

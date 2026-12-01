@@ -13,6 +13,7 @@ COLUMNS = {
     "solver_label": str,
     "cost": float,
     "iterations": int,
+    "simplex_iterations": int,
     "runtime_external": float,
     "runtime_internal": float,
     "runtime_fair": float,

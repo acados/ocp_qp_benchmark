@@ -55,6 +55,7 @@ def solve_problem(
     runtime_fair = float("inf")
     status = None
     iter = None
+    simplex_iter = None
     solver_sol = None
 
     # Copy options to avoid mutation and set print level
@@ -84,6 +85,7 @@ def solve_problem(
             logging.error(f"Error initializing solver {solver_name} got error:\n {e}")
             ctx["status"] = -1  # ACADOS_UNKNOWN
             ctx["iterations"] = -1
+            ctx["simplex_iterations"] = -1
             ctx["runtime_external"] = -1
             ctx["runtime_internal"] = -1
             ctx["runtime_fair"] = -1
@@ -95,6 +97,7 @@ def solve_problem(
         rep_external = perf_counter() - start_time
 
         rep_iter = qp_solver.get_stats("iter")
+        rep_simplex_iter = 0
         rep_internal = qp_solver.get_stats("time_tot")
         if solver_name in ACADOS_OCP_QP_SOLVERS:
             # time_tot is measured in C around condensing, the complete
@@ -102,9 +105,11 @@ def solve_problem(
             # simplex LP setup or the DAQP LDP formation) and expansion, so
             # it has the same scope for every acados solver.
             rep_fair = rep_internal
-            # the simplex statistics exist only for the feasibility stage of FULL_CONDENSING_HPIPM
+            # the simplex statistics exist only for the feasibility stage of FULL_CONDENSING_HPIPM;
+            # iterations counts simplex + QP solver iterations, simplex_iterations the simplex ones
             if solver_name == "FULL_CONDENSING_HPIPM" and solver_opts.get("with_simplex_feas_detect"):
-                rep_iter += qp_solver.get_stats("simplex_iter")
+                rep_simplex_iter = qp_solver.get_stats("simplex_iter")
+                rep_iter += rep_simplex_iter
         else:
             rep_fair = rep_external
 
@@ -116,7 +121,7 @@ def solve_problem(
         runtime_fair = min(runtime_fair, rep_fair)
 
         if repetition == 0:
-            status, iter = rep_status, rep_iter
+            status, iter, simplex_iter = rep_status, rep_iter, rep_simplex_iter
             solver_sol = qp_solver.get_iterate()
             if status != 0:
                 logging.warning(f"Solver {solver_name} failed with status {status}")
@@ -129,6 +134,7 @@ def solve_problem(
 
     ctx["status"] = status
     ctx["iterations"] = iter
+    ctx["simplex_iterations"] = simplex_iter
     ctx["runtime_external"] = runtime_external
     ctx["runtime_internal"] = runtime_internal
     ctx["runtime_fair"] = runtime_fair
