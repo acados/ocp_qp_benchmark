@@ -100,9 +100,6 @@ Iteration columns:
 | `iterations` | Iterations of the QP solver; for `FULL_CONDENSING_HPIPM` with `with_simplex_feas_detect` only the HPIPM iterations (`0` if infeasibility is certified, since HPIPM is then not called) |
 | `simplex_iterations` | Iterations of the simplex feasibility stage of `FULL_CONDENSING_HPIPM` (`with_simplex_feas_detect`); `0` for all other solvers |
 
-Result files written before `simplex_iterations` was added counted the simplex
-iterations in `iterations` (simplex + HPIPM).
-
 Create a Markdown table counting each status returned by each solver:
 
 ```bash
