@@ -106,10 +106,9 @@ def solve_problem(
             # it has the same scope for every acados solver.
             rep_fair = rep_internal
             # the simplex statistics exist only for the feasibility stage of FULL_CONDENSING_HPIPM;
-            # iterations counts simplex + QP solver iterations, simplex_iterations the simplex ones
+            # iterations counts only the QP solver iterations, simplex_iterations the simplex ones
             if solver_name == "FULL_CONDENSING_HPIPM" and solver_opts.get("with_simplex_feas_detect"):
                 rep_simplex_iter = qp_solver.get_stats("simplex_iter")
-                rep_iter += rep_simplex_iter
         else:
             rep_fair = rep_external
 
