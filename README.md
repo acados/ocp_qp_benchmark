@@ -4,6 +4,8 @@ Benchmarking framework for OCP QP solvers using [acados](https://github.com/acad
 
 ## Installation
 
+First install acados and its python interface `acados_template` in the same virtual environment (if you use one).
+
 ```bash
 git clone https://github.com/acados/ocp_qp_benchmark.git
 cd ocp_qp_benchmark
