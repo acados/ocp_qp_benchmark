@@ -123,6 +123,23 @@ Each `.json` file must be loadable by `AcadosOcpQp.from_json()`. Problems are ad
 - `<problem>_meta.json`: problem properties (`N`, `has_slacks`, `has_masks`, `definiteness`, `has_reference_solution`, ...), used by `test_filter_setting`
 - `<problem>_ref_sol.json.zst`: IPOPT reference solution (omitted if IPOPT fails)
 
+#### Generate the JSON files from an acados OCP solver
+
+In Python, `AcadosOcpSolver` can write the QP of its most recent iteration in this format:
+
+```python
+import os
+
+ocp_solver = AcadosOcpSolver(ocp)  # ocp: your AcadosOcp
+os.makedirs("qps", exist_ok=True)
+
+for i, x0 in enumerate(initial_states):
+    ocp_solver.solve_for_x0(x0)
+    ocp_solver.dump_last_qp_to_json(f"qps/my_problem_{i}.json", overwrite=True)
+```
+
+Then run `add-problems qps --name my_dataset_name`. With `nlp_solver_type = "SQP"`, only the QP of the last SQP iteration is written.
+
 ### Python API
 
 See [src/ocp_qp_benchmark/cli/main.py](src/ocp_qp_benchmark/cli/main.py) for an example using `TestSet`, `SolverSet`, `Results` and `run` directly.
